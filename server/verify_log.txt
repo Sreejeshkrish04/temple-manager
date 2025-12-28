@@ -1,0 +1,32 @@
+--- Starting Verification ---
+Initial 2024 Summary:
+{
+  "openingBalance": 0,
+  "totalIncome": 500,
+  "totalExpense": 0,
+  "netIncome": 500,
+  "closingBalance": 500
+}
+Adding transaction:
+{
+  "date": "2024-06-15",
+  "type": "income",
+  "amount": 1000,
+  "category": "Test Verification",
+  "remarks": "Temp API Test"
+}
+Transaction Created: 694c0aabe100768e6a4625d9
+Updated 2024 Summary:
+{
+  "openingBalance": 0,
+  "totalIncome": 1500,
+  "totalExpense": 0,
+  "netIncome": 1500,
+  "closingBalance": 1500
+}
+PASS: Income updated correctly
+PASS: Closing Balance updated correctly
+PASS: Opening Balance remained stable
+Cleaning up transaction...
+Cleanup Done
+✅ verification SUCCESS
