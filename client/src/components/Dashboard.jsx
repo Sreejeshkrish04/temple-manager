@@ -16,7 +16,13 @@ const Dashboard = () => {
         totalIncome: 0,
         totalExpense: 0,
         netIncome: 0,
-        closingBalance: 0
+        closingBalance: 0,
+        bankOpeningBalance: 0,
+        cashOpeningBalance: 0,
+        bankPeriodActivity: 0,
+        cashPeriodActivity: 0,
+        bankClosingBalance: 0,
+        cashClosingBalance: 0
     });
 
     const [viewMode, setViewMode] = useState('month');
@@ -199,10 +205,10 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* Stat Cards - Horizontal Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Total Balance - Gradient Card */}
-                <div className="bg-gradient-to-br from-purple-600 to-blue-700 shadow-[0_0_20px_rgba(147,51,234,0.5)] rounded-3xl p-6 text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+            {/* Stat Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                {/* Total Balance */}
+                <div className="bg-gradient-to-br from-purple-600 to-blue-700 shadow-[0_0_20px_rgba(147,51,234,0.5)] rounded-3xl p-6 text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300 lg:col-span-2">
                     <div className="absolute top-0 right-0 p-6 opacity-20">
                         <Wallet className="w-24 h-24 transform translate-x-4 -translate-y-4" />
                     </div>
@@ -215,30 +221,122 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Monthly Income - Glass Card */}
-                <div className="glass-card rounded-3xl p-6 relative overflow-hidden hover:scale-[1.02] transition-transform">
-                     <div className="float-right p-3 bg-cyan-400/10 rounded-2xl text-cyan-400">
-                        <TrendingUp size={24} />
+                {/* Bank Balance Dashboard Widget */}
+                <div className="glass-card rounded-3xl p-6 relative overflow-hidden transition-all duration-300 flex flex-col justify-between group hover:scale-[1.02] border-t border-white/5">
+                    {/* Background Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none"></div>
+                    
+                    {isLoading ? (
+                         <div className="absolute inset-0 bg-[#0f111a]/50 backdrop-blur-sm z-10 flex items-center justify-center">
+                              <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                         </div>
+                    ) : null}
+
+                    {/* Header */}
+                    <div className="flex justify-between items-start mb-4 relative z-0">
+                        <div>
+                            <p className="text-slate-400 font-medium text-sm flex items-center gap-1.5">
+                                <Wallet size={16} className="text-blue-400" />
+                                Bank Tracking
+                            </p>
+                        </div>
                     </div>
-                    <p className="text-slate-400 font-medium mb-1">Total Income</p>
-                    <h3 className="text-3xl font-bold text-white mb-2">{formatCurrency(summary.totalIncome)}</h3>
-                     <p className="text-sm text-cyan-400 flex items-center gap-1 font-medium">
-                        <ArrowUpRight className="w-4 h-4" />
-                        <span>Inflows</span>
-                    </p>
+
+                    {/* Main Content */}
+                    <div className="relative z-0">
+                        {/* Selected Period Closing Balance Main Callout */}
+                        <div className="mb-4">
+                             <h3 className="text-3xl font-bold text-white tracking-tight">{formatCurrency(summary.bankClosingBalance)}</h3>
+                             <p className="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">Closing Balance</p>
+                        </div>
+                        
+                        {/* Breakdown Metrics */}
+                        <div className="grid grid-cols-2 gap-3 p-3 bg-black/20 rounded-2xl border border-white/5">
+                            <div>
+                                <p className="text-[11px] text-slate-400 font-medium mb-0.5">Opening (Op)</p>
+                                <p className="text-sm font-semibold text-white truncate" title={formatCurrency(summary.bankOpeningBalance)}>{formatCurrency(summary.bankOpeningBalance)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[11px] text-slate-400 font-medium mb-0.5">Period Net</p>
+                                <p className={`text-sm font-semibold flex items-center gap-1 ${summary.bankPeriodActivity >= 0 ? 'text-blue-400' : 'text-red-400'}`}>
+                                    {summary.bankPeriodActivity >= 0 ? '+' : ''}{formatCurrency(summary.bankPeriodActivity)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Monthly Expense - Glass Card */}
-                <div className="glass-card rounded-3xl p-6 relative overflow-hidden hover:scale-[1.02] transition-transform">
-                    <div className="float-right p-3 bg-pink-500/10 rounded-2xl text-pink-500">
-                        <TrendingDown size={24} />
+                {/* Cash Balance Dashboard Widget */}
+                <div className="glass-card rounded-3xl p-6 relative overflow-hidden transition-all duration-300 flex flex-col justify-between group hover:scale-[1.02] border-t border-white/5">
+                    {/* Background Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none"></div>
+
+                    {isLoading ? (
+                         <div className="absolute inset-0 bg-[#0f111a]/50 backdrop-blur-sm z-10 flex items-center justify-center">
+                              <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                         </div>
+                    ) : null}
+
+                    {/* Header */}
+                    <div className="flex justify-between items-start mb-4 relative z-0">
+                        <div>
+                            <p className="text-slate-400 font-medium text-sm flex items-center gap-1.5">
+                                <Wallet size={16} className="text-emerald-400" />
+                                Cash Tracking
+                            </p>
+                        </div>
                     </div>
-                    <p className="text-slate-400 font-medium mb-1">Total Expense</p>
-                    <h3 className="text-3xl font-bold text-white mb-2">{formatCurrency(summary.totalExpense)}</h3>
-                    <p className="text-sm text-pink-500 flex items-center gap-1 font-medium">
-                        <ArrowDownRight className="w-4 h-4" />
-                         <span>Outflows</span>
-                    </p>
+
+                    {/* Main Content */}
+                    <div className="relative z-0">
+                        <div className="mb-4">
+                             <h3 className="text-3xl font-bold text-white tracking-tight">{formatCurrency(summary.cashClosingBalance)}</h3>
+                             <p className="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">Closing Balance</p>
+                        </div>
+                        
+                        {/* Breakdown Metrics */}
+                        <div className="grid grid-cols-2 gap-3 p-3 bg-black/20 rounded-2xl border border-white/5">
+                            <div>
+                                <p className="text-[11px] text-slate-400 font-medium mb-0.5">Opening (Op)</p>
+                                <p className="text-sm font-semibold text-white truncate" title={formatCurrency(summary.cashOpeningBalance)}>{formatCurrency(summary.cashOpeningBalance)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[11px] text-slate-400 font-medium mb-0.5">Period Net</p>
+                                <p className={`text-sm font-semibold ${summary.cashPeriodActivity >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                    {summary.cashPeriodActivity >= 0 ? '+' : ''}{formatCurrency(summary.cashPeriodActivity)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Income & Expense Mini Cards */}
+                <div className="flex flex-col gap-4">
+                    {/* Monthly Income */}
+                    <div className="glass-card rounded-2xl p-4 relative overflow-hidden flex-1 flex flex-col justify-center">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <p className="text-slate-400 text-xs font-medium mb-1">Income</p>
+                                <h3 className="text-lg font-bold text-white mb-1">{formatCurrency(summary.totalIncome)}</h3>
+                            </div>
+                            <div className="p-2 bg-cyan-400/10 rounded-lg text-cyan-400">
+                                <TrendingUp size={16} />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Monthly Expense */}
+                    <div className="glass-card rounded-2xl p-4 relative overflow-hidden flex-1 flex flex-col justify-center">
+                         <div className="flex justify-between items-start">
+                            <div>
+                                <p className="text-slate-400 text-xs font-medium mb-1">Expense</p>
+                                <h3 className="text-lg font-bold text-white mb-1">{formatCurrency(summary.totalExpense)}</h3>
+                            </div>
+                            <div className="p-2 bg-pink-500/10 rounded-lg text-pink-500">
+                                <TrendingDown size={16} />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

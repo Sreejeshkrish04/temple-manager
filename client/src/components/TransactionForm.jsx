@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { Save, X, Calendar, Tag, IndianRupee, FileText, ChevronRight } from 'lucide-react';
+import { Save, X, Calendar, Tag, IndianRupee, FileText, ChevronRight, Wallet } from 'lucide-react';
 
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../utils/categories';
 import { API_URL } from '../config';
@@ -16,7 +16,8 @@ const TransactionForm = ({ type }) => {
         date: state?.transaction?.date ? state.transaction.date.split('T')[0] : new Date().toISOString().split('T')[0],
         category: state?.transaction?.category || '',
         amount: state?.transaction?.amount || '',
-        remarks: state?.transaction?.remarks || ''
+        remarks: state?.transaction?.remarks || '',
+        transactionType: state?.transaction?.transactionType || 'nil'
     });
 
     const [availableCategories, setAvailableCategories] = useState([]);
@@ -125,7 +126,7 @@ const TransactionForm = ({ type }) => {
                         </label>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {/* Date Input */}
                         <div className="relative group">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -143,6 +144,31 @@ const TransactionForm = ({ type }) => {
                                 ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`}>
                                 Date
                             </label>
+                        </div>
+
+                        {/* Payment Mode */}
+                        <div className="relative group">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Wallet className={`h-5 w-5 transition-colors ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`} />
+                            </div>
+                            <select
+                                className={`block w-full pl-10 pr-8 py-3.5 bg-black/20 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-1 focus:border-transparent transition-all text-sm font-medium appearance-none cursor-pointer
+                                ${type === 'income' ? 'focus:ring-neon-green' : 'focus:ring-neon-pink'}`}
+                                value={formData.transactionType}
+                                onChange={(e) => setFormData({ ...formData, transactionType: e.target.value })}
+                            >
+                                <option value="nil" className="bg-midnight text-white">Nil</option>
+                                <option value="bank" className="bg-midnight text-white">Bank</option>
+                                <option value="cash" className="bg-midnight text-white">Cash</option>
+                            </select>
+                            <label className={`absolute -top-2 left-3 px-1.5 bg-[#1a1d2d] text-xs font-semibold transition-colors rounded
+                                ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`}>
+                                Payment Mode
+                            </label>
+                            
+                            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <ChevronRight className="h-4 w-4 text-slate-400 rotate-90" />
+                            </div>
                         </div>
 
                          {/* Category Select Logic */}

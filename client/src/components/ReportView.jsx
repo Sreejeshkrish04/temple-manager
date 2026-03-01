@@ -179,7 +179,7 @@ const ReportView = () => {
         doc.setDrawColor(200);
         doc.line(14, 32, pageWidth - 14, 32);
 
-        // --- 2. Financial Overview (Opening Balance) ---
+        // --- 2. Financial Overview (Balances) ---
         let currentY = 42;
         doc.setFontSize(12);
         doc.setTextColor(0);
@@ -191,9 +191,24 @@ const ReportView = () => {
         doc.setFont(undefined, 'normal');
         
         const openingBal = reportSummary?.openingBalance || 0;
-        doc.text("Opening Balance:", 14, currentY);
+        const bankOpeningBal = reportSummary?.bankOpeningBalance || 0;
+        const cashOpeningBal = reportSummary?.cashOpeningBalance || 0;
+
+        doc.text("Total Opening Balance:", 14, currentY);
         doc.setFont(undefined, 'bold');
-        doc.text(formatCurrency(openingBal), 60, currentY);
+        doc.text(formatCurrency(openingBal), 65, currentY);
+        doc.setFont(undefined, 'normal');
+
+        currentY += 7;
+        doc.text("Opening Bank Balance:", 14, currentY);
+        doc.setFont(undefined, 'bold');
+        doc.text(formatCurrency(bankOpeningBal), 65, currentY);
+        doc.setFont(undefined, 'normal');
+
+        currentY += 7;
+        doc.text("Opening Cash Balance:", 14, currentY);
+        doc.setFont(undefined, 'bold');
+        doc.text(formatCurrency(cashOpeningBal), 65, currentY);
         doc.setFont(undefined, 'normal');
 
         currentY += 15;
@@ -309,6 +324,9 @@ const ReportView = () => {
 
         const netBal = totalIncome - totalExpense;
         const closingBal = openingBal + netBal;
+        
+        const bankClosingBal = reportSummary?.bankClosingBalance || 0;
+        const cashClosingBal = reportSummary?.cashClosingBalance || 0;
 
         doc.text("Net Profit/Loss:", summaryX, currentY);
         doc.setTextColor(netBal >= 0 ? 'green' : 'red');
@@ -320,12 +338,26 @@ const ReportView = () => {
 
         doc.setFontSize(13);
         currentY += 5;
-        doc.text("Closing Balance:", summaryX, currentY);
+        doc.text("Total Closing Balance:", summaryX, currentY);
         
         if (closingBal >= 0) doc.setTextColor(22, 163, 74);
         else doc.setTextColor(220, 38, 38);
         
         doc.text(formatCurrency(closingBal), valueX + 5, currentY);
+        
+        // Add Cash and Bank Closing Balances
+        currentY += lineHeight;
+        doc.setFontSize(11);
+        doc.setTextColor(0);
+        doc.text("Closing Bank Balance:", summaryX, currentY);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(bankClosingBal), valueX + 5, currentY);
+
+        currentY += lineHeight;
+        doc.setFont(undefined, 'bold');
+        doc.text("Closing Cash Balance:", summaryX, currentY);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(cashClosingBal), valueX + 5, currentY);
 
         window.open(doc.output('bloburl'), '_blank');
     };
@@ -364,7 +396,7 @@ const ReportView = () => {
         doc.setDrawColor(200);
         doc.line(14, 32, pageWidth - 14, 32);
 
-        // --- 2. Financial Overview (Opening Balance) ---
+        // --- 2. Financial Overview (Balances) ---
         let currentY = 42;
         doc.setFontSize(12);
         doc.setTextColor(0);
@@ -377,9 +409,24 @@ const ReportView = () => {
         
         // Opening Balance
         const openingBal = reportSummary?.openingBalance || 0;
-        doc.text("Opening Balance:", 14, currentY);
+        const bankOpeningBal = reportSummary?.bankOpeningBalance || 0;
+        const cashOpeningBal = reportSummary?.cashOpeningBalance || 0;
+
+        doc.text("Total Opening Balance:", 14, currentY);
         doc.setFont(undefined, 'bold');
-        doc.text(formatCurrency(openingBal), 60, currentY);
+        doc.text(formatCurrency(openingBal), 65, currentY);
+        doc.setFont(undefined, 'normal');
+
+        currentY += 7;
+        doc.text("Opening Bank Balance:", 14, currentY);
+        doc.setFont(undefined, 'bold');
+        doc.text(formatCurrency(bankOpeningBal), 65, currentY);
+        doc.setFont(undefined, 'normal');
+
+        currentY += 7;
+        doc.text("Opening Cash Balance:", 14, currentY);
+        doc.setFont(undefined, 'bold');
+        doc.text(formatCurrency(cashOpeningBal), 65, currentY);
         doc.setFont(undefined, 'normal');
 
         currentY += 15;
@@ -530,6 +577,9 @@ const ReportView = () => {
         const netBal = incomeTotal - expenseTotal;
         const closingBal = openingBal + netBal;
 
+        const bankClosingBal = reportSummary?.bankClosingBalance || 0;
+        const cashClosingBal = reportSummary?.cashClosingBalance || 0;
+
         doc.setFont(undefined, 'bold');
         doc.text("Net Balance:", summaryX, currentY);
         doc.setTextColor(netBal >= 0 ? 'green' : 'red');
@@ -539,12 +589,26 @@ const ReportView = () => {
         doc.setTextColor(0);
         doc.setFontSize(13);
         currentY += 5;
-        doc.text("Closing Balance:", summaryX, currentY);
+        doc.text("Total Closing Balance:", summaryX, currentY);
         
         if (closingBal >= 0) doc.setTextColor(22, 163, 74);
         else doc.setTextColor(220, 38, 38);
         
         doc.text(formatCurrency(closingBal), valueX + 5, currentY);
+
+        // Add Cash and Bank Closing Balances
+        currentY += lineHeight;
+        doc.setFontSize(11);
+        doc.setTextColor(0);
+        doc.setFont(undefined, 'normal');
+        doc.text("Closing Bank Balance:", summaryX, currentY);
+        doc.text(formatCurrency(bankClosingBal), valueX + 5, currentY);
+
+        currentY += lineHeight;
+        doc.setFont(undefined, 'bold');
+        doc.text("Closing Cash Balance:", summaryX, currentY);
+        doc.setFont(undefined, 'normal');
+        doc.text(formatCurrency(cashClosingBal), valueX + 5, currentY);
 
         // Open PDF
         const pdfOutput = doc.output('bloburl');
