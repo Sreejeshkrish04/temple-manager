@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Transaction = require('../models/Transaction');
 const Category = require('../models/Category');
+const Settings = require('../models/Settings');
 
 // Helper to separate date logic (Strict UTC)
 const getYearRange = (year) => {
@@ -74,7 +75,7 @@ router.get('/transactions', async (req, res) => {
 
 // POST new transaction
 router.post('/transactions', async (req, res) => {
-    const { date, type, category, amount, remarks } = req.body;
+    const { date, type, category, amount, remarks, transactionType } = req.body;
     
     try {
         // Ensure category exists in master list
@@ -87,7 +88,8 @@ router.post('/transactions', async (req, res) => {
             type,
             category,
             amount,
-            remarks
+            remarks,
+            transactionType
         });
 
         const newTransaction = await transaction.save();
@@ -100,7 +102,7 @@ router.post('/transactions', async (req, res) => {
 // UPDATE transaction
 router.put('/transactions/:id', async (req, res) => {
     try {
-        const { date, type, category, amount, remarks } = req.body;
+        const { date, type, category, amount, remarks, transactionType } = req.body;
         const transaction = await Transaction.findById(req.params.id);
         
         if (!transaction) return res.status(404).json({ message: 'Transaction not found' });
@@ -115,6 +117,7 @@ router.put('/transactions/:id', async (req, res) => {
         transaction.category = category || transaction.category;
         transaction.amount = amount || transaction.amount;
         transaction.remarks = remarks || transaction.remarks;
+        transaction.transactionType = transactionType || transaction.transactionType;
 
         const updatedTransaction = await transaction.save();
         res.json(updatedTransaction);
@@ -218,12 +221,58 @@ router.get('/summary', async (req, res) => {
         const netIncome = totalIncome - totalExpense;
         const closingBalance = openingBalance + netIncome;
 
+        // 3. Bank and Cash Balances Calculation (Dynamic)
+        let settings = await Settings.findOne();
+        if (!settings) {
+            settings = await new Settings().save();
+        }
+
+        // Calculate Bank/Cash Opening Balance (Before startDate)
+        const bankCashPrevious = await Transaction.find({ date: { $lt: startDate } });
+        let bankOpeningBalance = settings.initialBankBalance;
+        let cashOpeningBalance = settings.initialCashBalance;
+
+        bankCashPrevious.forEach(t => {
+            if (t.transactionType === 'bank') {
+                if (t.type === 'income') bankOpeningBalance += t.amount;
+                if (t.type === 'expense') bankOpeningBalance -= t.amount;
+            } else if (t.transactionType === 'cash') {
+                if (t.type === 'income') cashOpeningBalance += t.amount;
+                if (t.type === 'expense') cashOpeningBalance -= t.amount;
+            }
+        });
+
+        // Calculate Bank/Cash Period Activity (Between startDate and endDate)
+        const bankCashCurrent = await Transaction.find({ date: { $gte: startDate, $lt: endDate } });
+        let bankPeriodActivity = 0;
+        let cashPeriodActivity = 0;
+
+        bankCashCurrent.forEach(t => {
+             if (t.transactionType === 'bank') {
+                if (t.type === 'income') bankPeriodActivity += t.amount;
+                if (t.type === 'expense') bankPeriodActivity -= t.amount;
+            } else if (t.transactionType === 'cash') {
+                if (t.type === 'income') cashPeriodActivity += t.amount;
+                if (t.type === 'expense') cashPeriodActivity -= t.amount;
+            }
+        });
+
+        // Calculate Closing Balances
+        const bankClosingBalance = bankOpeningBalance + bankPeriodActivity;
+        const cashClosingBalance = cashOpeningBalance + cashPeriodActivity;
+
         res.json({
             openingBalance,
             totalIncome,
             totalExpense,
             netIncome,
-            closingBalance
+            closingBalance,
+            bankOpeningBalance,
+            cashOpeningBalance,
+            bankPeriodActivity,
+            cashPeriodActivity,
+            bankClosingBalance,
+            cashClosingBalance
         });
     } catch (err) {
         res.status(500).json({ message: err.message });

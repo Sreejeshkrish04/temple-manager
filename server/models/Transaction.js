@@ -22,6 +22,11 @@ const TransactionSchema = new mongoose.Schema({
     },
     remarks: {
         type: String
+    },
+    transactionType: {
+        type: String,
+        enum: ['bank', 'cash', 'nil'],
+        default: 'nil'
     }
 }, { timestamps: true });
 
