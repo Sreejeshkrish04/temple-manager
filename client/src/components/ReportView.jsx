@@ -218,14 +218,28 @@ const ReportView = () => {
         const expenseMap = {};
         let totalIncome = 0;
         let totalExpense = 0;
+        let bankIncome = 0;
+        let cashIncome = 0;
+        let bankExpense = 0;
+        let cashExpense = 0;
 
         filteredTransactions.forEach(t => {
             if (t.type === 'income') {
                 incomeMap[t.category] = (incomeMap[t.category] || 0) + t.amount;
                 totalIncome += t.amount;
+                if (t.transactionType === 'bank') {
+                    bankIncome += t.amount;
+                } else if (t.transactionType === 'cash') {
+                    cashIncome += t.amount;
+                }
             } else {
                 expenseMap[t.category] = (expenseMap[t.category] || 0) + t.amount;
                 totalExpense += t.amount;
+                if (t.transactionType === 'bank') {
+                    bankExpense += t.amount;
+                } else if (t.transactionType === 'cash') {
+                    cashExpense += t.amount;
+                }
             }
         });
 
@@ -234,7 +248,12 @@ const ReportView = () => {
         const expenseRows = Object.entries(expenseMap).map(([category, amount]) => [category, formatCurrency(amount).replace('₹', '')]);
 
         // Add Subtotals
+        incomeRows.push(['  - Bank Income', formatCurrency(bankIncome).replace('₹', '')]);
+        incomeRows.push(['  - Cash Income', formatCurrency(cashIncome).replace('₹', '')]);
         incomeRows.push(['Total Income', formatCurrency(totalIncome).replace('₹', '')]);
+
+        expenseRows.push(['  - Bank Expenses', formatCurrency(bankExpense).replace('₹', '')]);
+        expenseRows.push(['  - Cash Expenses', formatCurrency(cashExpense).replace('₹', '')]);
         expenseRows.push(['Total Expenses', formatCurrency(totalExpense).replace('₹', '')]);
 
         const commonTableStyles = {
@@ -248,7 +267,7 @@ const ReportView = () => {
         };
 
         // --- 4. Income Section ---
-        if (incomeRows.length > 1) { // >1 because of subtotal push
+        if (incomeRows.length > 3) { // >3 because of 3 subtotal/split rows pushed
             doc.setFontSize(14);
             doc.setTextColor(22, 163, 74); // Green
             doc.setFont(undefined, 'bold');
@@ -264,6 +283,9 @@ const ReportView = () => {
                     if (data.row.index === incomeRows.length - 1) {
                          data.cell.styles.fontStyle = 'bold';
                          data.cell.styles.fillColor = [240, 253, 244];
+                    } else if (data.row.index === incomeRows.length - 2 || data.row.index === incomeRows.length - 3) {
+                         data.cell.styles.fontStyle = 'italic';
+                         data.cell.styles.textColor = 100;
                     }
                 }
             });
@@ -271,7 +293,7 @@ const ReportView = () => {
         }
 
         // --- 5. Expense Section ---
-        if (expenseRows.length > 1) {
+        if (expenseRows.length > 3) {
             // Check page break
             if (currentY > 250) {
                 doc.addPage();
@@ -291,9 +313,12 @@ const ReportView = () => {
                 startY: currentY,
                 didParseCell: (data) => {
                      if (data.row.index === expenseRows.length - 1) {
-                         data.cell.styles.fontStyle = 'bold';
-                         data.cell.styles.fillColor = [254, 242, 242];
-                    }
+                          data.cell.styles.fontStyle = 'bold';
+                          data.cell.styles.fillColor = [254, 242, 242];
+                     } else if (data.row.index === expenseRows.length - 2 || data.row.index === expenseRows.length - 3) {
+                          data.cell.styles.fontStyle = 'italic';
+                          data.cell.styles.textColor = 100;
+                     }
                 }
             });
             currentY = doc.lastAutoTable.finalY + 15;
@@ -438,6 +463,11 @@ const ReportView = () => {
         const incomeTotal = incomeTxns.reduce((sum, t) => sum + t.amount, 0);
         const expenseTotal = expenseTxns.reduce((sum, t) => sum + t.amount, 0);
 
+        const bankIncome = incomeTxns.filter(t => t.transactionType === 'bank').reduce((sum, t) => sum + t.amount, 0);
+        const cashIncome = incomeTxns.filter(t => t.transactionType === 'cash').reduce((sum, t) => sum + t.amount, 0);
+        const bankExpense = expenseTxns.filter(t => t.transactionType === 'bank').reduce((sum, t) => sum + t.amount, 0);
+        const cashExpense = expenseTxns.filter(t => t.transactionType === 'cash').reduce((sum, t) => sum + t.amount, 0);
+
         // Define Table Columns with Fixed Widths
         const columns = [
             { header: 'Date', dataKey: 'date' },
@@ -570,9 +600,32 @@ const ReportView = () => {
         doc.text(formatCurrency(incomeTotal), valueX, currentY);
         currentY += lineHeight;
 
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text("  - Bank:", summaryX, currentY);
+        doc.text(formatCurrency(bankIncome), valueX, currentY);
+        currentY += lineHeight;
+        doc.text("  - Cash:", summaryX, currentY);
+        doc.text(formatCurrency(cashIncome), valueX, currentY);
+        currentY += lineHeight;
+
+        doc.setFontSize(11);
+        doc.setTextColor(0);
         doc.text("Total Expenses:", summaryX, currentY);
         doc.text(formatCurrency(expenseTotal), valueX, currentY);
         currentY += lineHeight;
+
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text("  - Bank:", summaryX, currentY);
+        doc.text(formatCurrency(bankExpense), valueX, currentY);
+        currentY += lineHeight;
+        doc.text("  - Cash:", summaryX, currentY);
+        doc.text(formatCurrency(cashExpense), valueX, currentY);
+        currentY += lineHeight;
+
+        doc.setFontSize(11);
+        doc.setTextColor(0);
 
         const netBal = incomeTotal - expenseTotal;
         const closingBal = openingBal + netBal;

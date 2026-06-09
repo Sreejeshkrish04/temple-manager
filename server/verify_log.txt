@@ -2,10 +2,20 @@
 Initial 2024 Summary:
 {
   "openingBalance": 0,
-  "totalIncome": 500,
+  "totalIncome": 0,
   "totalExpense": 0,
-  "netIncome": 500,
-  "closingBalance": 500
+  "netIncome": 0,
+  "closingBalance": 0,
+  "bankOpeningBalance": 15469,
+  "cashOpeningBalance": 2593,
+  "bankPeriodActivity": 0,
+  "cashPeriodActivity": 0,
+  "bankClosingBalance": 15469,
+  "cashClosingBalance": 2593,
+  "cashIncome": 0,
+  "bankIncome": 0,
+  "cashExpense": 0,
+  "bankExpense": 0
 }
 Adding transaction:
 {
@@ -15,14 +25,24 @@ Adding transaction:
   "category": "Test Verification",
   "remarks": "Temp API Test"
 }
-Transaction Created: 694c0aabe100768e6a4625d9
+Transaction Created: 6a27bde8fe1156b95b80e228
 Updated 2024 Summary:
 {
   "openingBalance": 0,
-  "totalIncome": 1500,
+  "totalIncome": 1000,
   "totalExpense": 0,
-  "netIncome": 1500,
-  "closingBalance": 1500
+  "netIncome": 1000,
+  "closingBalance": 1000,
+  "bankOpeningBalance": 15469,
+  "cashOpeningBalance": 2593,
+  "bankPeriodActivity": 0,
+  "cashPeriodActivity": 0,
+  "bankClosingBalance": 15469,
+  "cashClosingBalance": 2593,
+  "cashIncome": 0,
+  "bankIncome": 0,
+  "cashExpense": 0,
+  "bankExpense": 0
 }
 PASS: Income updated correctly
 PASS: Closing Balance updated correctly

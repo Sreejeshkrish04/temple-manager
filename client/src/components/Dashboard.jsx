@@ -22,7 +22,11 @@ const Dashboard = () => {
         bankPeriodActivity: 0,
         cashPeriodActivity: 0,
         bankClosingBalance: 0,
-        cashClosingBalance: 0
+        cashClosingBalance: 0,
+        cashIncome: 0,
+        bankIncome: 0,
+        cashExpense: 0,
+        bankExpense: 0
     });
 
     const [viewMode, setViewMode] = useState('month');
@@ -318,6 +322,9 @@ const Dashboard = () => {
                             <div>
                                 <p className="text-slate-400 text-xs font-medium mb-1">Income</p>
                                 <h3 className="text-lg font-bold text-white mb-1">{formatCurrency(summary.totalIncome)}</h3>
+                                <p className="text-[10px] text-slate-400 mt-1 font-semibold tracking-wide border-t border-white/5 pt-1">
+                                    Bank: {formatCurrency(summary.bankIncome || 0)} | Cash: {formatCurrency(summary.cashIncome || 0)}
+                                </p>
                             </div>
                             <div className="p-2 bg-cyan-400/10 rounded-lg text-cyan-400">
                                 <TrendingUp size={16} />
@@ -331,6 +338,9 @@ const Dashboard = () => {
                             <div>
                                 <p className="text-slate-400 text-xs font-medium mb-1">Expense</p>
                                 <h3 className="text-lg font-bold text-white mb-1">{formatCurrency(summary.totalExpense)}</h3>
+                                <p className="text-[10px] text-slate-400 mt-1 font-semibold tracking-wide border-t border-white/5 pt-1">
+                                    Bank: {formatCurrency(summary.bankExpense || 0)} | Cash: {formatCurrency(summary.cashExpense || 0)}
+                                </p>
                             </div>
                             <div className="p-2 bg-pink-500/10 rounded-lg text-pink-500">
                                 <TrendingDown size={16} />

@@ -212,10 +212,28 @@ router.get('/summary', async (req, res) => {
 
         let totalIncome = 0;
         let totalExpense = 0;
+        let cashIncome = 0;
+        let bankIncome = 0;
+        let cashExpense = 0;
+        let bankExpense = 0;
 
         currentTransactions.forEach(t => {
-            if (t.type === 'income') totalIncome += t.amount;
-            if (t.type === 'expense') totalExpense += t.amount;
+            if (t.type === 'income') {
+                totalIncome += t.amount;
+                if (t.transactionType === 'cash') {
+                    cashIncome += t.amount;
+                } else if (t.transactionType === 'bank') {
+                    bankIncome += t.amount;
+                }
+            }
+            if (t.type === 'expense') {
+                totalExpense += t.amount;
+                if (t.transactionType === 'cash') {
+                    cashExpense += t.amount;
+                } else if (t.transactionType === 'bank') {
+                    bankExpense += t.amount;
+                }
+            }
         });
 
         const netIncome = totalIncome - totalExpense;
@@ -272,7 +290,11 @@ router.get('/summary', async (req, res) => {
             bankPeriodActivity,
             cashPeriodActivity,
             bankClosingBalance,
-            cashClosingBalance
+            cashClosingBalance,
+            cashIncome,
+            bankIncome,
+            cashExpense,
+            bankExpense
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
