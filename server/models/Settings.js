@@ -3,11 +3,11 @@ const mongoose = require('mongoose');
 const SettingsSchema = new mongoose.Schema({
     initialBankBalance: {
         type: Number,
-        default: 15469
+        default: 23342
     },
     initialCashBalance: {
         type: Number,
-        default: 2593
+        default: 5053
     }
 });
 

@@ -300,6 +300,37 @@ router.get('/summary', async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 });
+// GET Settings
+router.get('/settings', async (req, res) => {
+    try {
+        let settings = await Settings.findOne();
+        if (!settings) {
+            settings = await new Settings().save();
+        }
+        res.json(settings);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+// UPDATE Settings
+router.put('/settings', async (req, res) => {
+    try {
+        const { initialBankBalance, initialCashBalance } = req.body;
+        let settings = await Settings.findOne();
+        if (!settings) {
+            settings = new Settings();
+        }
+        if (initialBankBalance !== undefined) settings.initialBankBalance = initialBankBalance;
+        if (initialCashBalance !== undefined) settings.initialCashBalance = initialCashBalance;
+        
+        const updated = await settings.save();
+        res.json(updated);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 // Login Endpoint
 router.post('/auth/login', (req, res) => {
     const { username, password } = req.body;

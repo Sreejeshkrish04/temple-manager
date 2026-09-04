@@ -10,7 +10,7 @@ const TransactionForm = ({ type }) => {
     const navigate = useNavigate();
     const { state } = useLocation();
     const isEditMode = !!state?.transaction;
-    
+
     // Form and UI fetchState
     const [formData, setFormData] = useState({
         date: state?.transaction?.date ? state.transaction.date.split('T')[0] : new Date().toISOString().split('T')[0],
@@ -52,10 +52,10 @@ const TransactionForm = ({ type }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+
         // Use custom input if selected
         const finalCategory = isCustomCategory ? customCategoryInput : formData.category;
-        
+
         if (!finalCategory) {
             alert("Please select or enter a category");
             return;
@@ -94,7 +94,7 @@ const TransactionForm = ({ type }) => {
                             {isEditMode ? 'Update transaction details' : 'Record a new transaction'}
                         </p>
                     </div>
-                    <button 
+                    <button
                         onClick={() => navigate('/')}
                         className="p-2 hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white"
                     >
@@ -157,7 +157,7 @@ const TransactionForm = ({ type }) => {
                                 value={formData.transactionType}
                                 onChange={(e) => setFormData({ ...formData, transactionType: e.target.value })}
                             >
-                                <option value="nil" className="bg-midnight text-white">Nil</option>
+                                {/* <option value="nil" className="bg-midnight text-white">Nil</option> */}
                                 <option value="bank" className="bg-midnight text-white">Bank</option>
                                 <option value="cash" className="bg-midnight text-white">Cash</option>
                             </select>
@@ -165,18 +165,18 @@ const TransactionForm = ({ type }) => {
                                 ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`}>
                                 Payment Mode
                             </label>
-                            
+
                             <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                                 <ChevronRight className="h-4 w-4 text-slate-400 rotate-90" />
                             </div>
                         </div>
 
-                         {/* Category Select Logic */}
+                        {/* Category Select Logic */}
                         <div className="relative group">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Tag className={`h-5 w-5 transition-colors ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`} />
                             </div>
-                            
+
                             {!isCustomCategory ? (
                                 <>
                                     <select
@@ -192,15 +192,15 @@ const TransactionForm = ({ type }) => {
                                         ))}
                                         <option value="__NEW__" className="bg-midnight text-neon-blue font-bold">+ Add New Category</option>
                                     </select>
-                                    
-                                     {/* Custom Arrow */}
+
+                                    {/* Custom Arrow */}
                                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                                         <ChevronRight className="h-4 w-4 text-slate-400 rotate-90" />
                                     </div>
                                 </>
                             ) : (
                                 <div className="flex items-center">
-                                    <input 
+                                    <input
                                         type="text"
                                         autoFocus
                                         placeholder="Enter category name"
@@ -209,7 +209,7 @@ const TransactionForm = ({ type }) => {
                                         value={customCategoryInput}
                                         onChange={(e) => setCustomCategoryInput(e.target.value)}
                                     />
-                                    <button 
+                                    <button
                                         type="button"
                                         onClick={() => setIsCustomCategory(false)}
                                         className="absolute right-2 p-1 bg-white/10 hover:bg-white/20 rounded-full text-slate-400 hover:text-white"
@@ -239,7 +239,7 @@ const TransactionForm = ({ type }) => {
                             value={formData.remarks}
                             onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
                         />
-                         <label className={`absolute -top-2 left-3 px-1.5 bg-[#1a1d2d] text-xs font-semibold transition-colors rounded
+                        <label className={`absolute -top-2 left-3 px-1.5 bg-[#1a1d2d] text-xs font-semibold transition-colors rounded
                             ${type === 'income' ? 'text-slate-400 group-focus-within:text-neon-green' : 'text-slate-400 group-focus-within:text-neon-pink'}`}>
                             Remarks
                         </label>
@@ -249,9 +249,9 @@ const TransactionForm = ({ type }) => {
                     <button
                         type="submit"
                         className={`w-full py-3.5 px-4 rounded-xl text-midnight font-bold text-sm tracking-wide shadow-lg transform transition hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2
-                        ${type === 'income' 
-                            ? 'bg-neon-green hover:bg-emerald-400 shadow-glow-green' 
-                            : 'bg-neon-pink hover:bg-rose-400 shadow-glow-pink'}`}
+                        ${type === 'income'
+                                ? 'bg-neon-green hover:bg-emerald-400 shadow-glow-green'
+                                : 'bg-neon-pink hover:bg-rose-400 shadow-glow-pink'}`}
                     >
                         <Save className="w-5 h-5" />
                         <span>{isEditMode ? 'Update' : 'Save'} Transaction</span>
